@@ -3,343 +3,611 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NyaySetu – Verified Notice & Action Bridge</title>
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>NyaySetu – Verified Notice &amp; Action Bridge</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #131b33;
-      --card-2: #192444;
-      --text: #eef2ff;
-      --muted: #a5b4fc;
+      --bg: #070b16;
+      --surface: #0f172a;
+      --surface-2: #16223d;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
+      --accent-ink: #04101f;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --border: rgba(255,255,255,0.12);
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.22);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
       margin: 0;
       padding: 16px;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #13203f 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-    .container { max-width: 760px; margin: 0 auto; }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 18px;
       margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     }
-    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    h1 { margin: 0 0 6px; font-size: 1.45rem; letter-spacing: -0.01em; }
+    h2 { margin: 0 0 6px; font-size: 1.18rem; }
     p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
-    label { display: block; font-size: 0.9rem; margin-bottom: 6px; color: var(--muted); }
-    input[type="password"], input[type="text"], textarea, select {
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    input[type="file"],
+    textarea,
+    select {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
       font-size: 0.95rem;
       margin-bottom: 12px;
     }
-    textarea { min-height: 110px; resize: vertical; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
     button {
       background: var(--accent);
-      color: #061326;
+      color: var(--accent-ink);
       border: none;
       border-radius: 10px;
       padding: 11px 16px;
       font-weight: 700;
+      font-size: 0.93rem;
       cursor: pointer;
-      font-size: 0.95rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
     button.secondary {
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .item-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-right: 6px;
-    }
-    .b-high { background: rgba(34,197,94,0.18); color: #86efac; }
-    .b-check { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .quote {
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      border-left: 3px solid var(--accent);
-      padding-left: 8px;
-      margin: 8px 0;
-    }
-    .verify-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 0.9rem;
-    }
-    .checklist-ok {
-      padding: 12px;
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(34,197,94,0.14);
-      border: 1px solid rgba(34,197,94,0.35);
+      background: rgba(148, 163, 184, 0.09);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .status.error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .status.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.4);
       color: #bbf7d0;
     }
-    .status { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+
+    .item-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .b-cat { background: rgba(56, 189, 248, 0.16); color: #bae6fd; }
+    .b-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .b-warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+
+    .quote {
+      border-left: 3px solid var(--accent);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 9px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      margin: 8px 0 10px;
+      white-space: pre-wrap;
+    }
+
+    .verify-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .verify-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 0;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .checklist-box {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .checklist-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .checklist-box li {
+      margin-bottom: 8px;
+      color: #dcfce7;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin: 10px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.2s ease;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>NyaySetu – Verified Notice & Action Bridge</h1>
-      <p class="sub">Convert messy notices, forms, or photos into source-verified checklists before taking action.</p>
-    </div>
+  <main class="wrap">
+    <header class="card">
+      <div class="topbar">
+        <div>
+          <h1>NyaySetu – Verified Notice &amp; Action Bridge</h1>
+          <p class="sub">Turn unstructured notices, forms, or photos into human-verified action checklists.</p>
+        </div>
+        <span class="pill">Gemini Life Bridge • Verified Gate</span>
+      </div>
+    </header>
 
-    <div class="card">
-      <label for="apiKey">Gemini API Key (used only in your browser session)</label>
-      <input id="apiKey" type="password" placeholder="Paste your Gemini API key here..." />
+    <section class="card" aria-labelledby="inputHeading">
+      <h2 id="inputHeading">Step 1: Provide Notice Input</h2>
+      <p class="sub">Paste notice text or upload a clear photo. Every extracted item requires manual verification.</p>
 
-      <div class="row">
-        <div style="flex:1; min-width:180px;">
-          <label for="lang">Summary & Voice Language</label>
+      <div style="margin-top: 12px;">
+        <label for="apiKey">Gemini API Key</label>
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." />
+        <span class="hint">Kept in memory for this session only; never stored in code or local storage.</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="lang">Summary &amp; Voice Language</label>
           <select id="lang">
             <option value="hi">Simple Hindi (सरल हिंदी)</option>
             <option value="en">Simple English</option>
           </select>
         </div>
-        <div style="flex:1; min-width:180px;">
-          <label for="imgInput">Upload Notice Photo (Optional)</label>
-          <input id="imgInput" type="file" accept="image/*" capture="environment" />
+        <div>
+          <label for="imgInput">Upload Notice Image (Optional)</label>
+          <input id="imgInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" />
+          <span class="hint">Supported: JPG, PNG, WEBP up to 5 MB.</span>
         </div>
       </div>
 
-      <label for="noticeText">Paste Notice / Letter / Scheme Text (or add context)</label>
-      <textarea id="noticeText" placeholder="Example: Final Notice: Property tax balance of Rs 4,850 due by 20 Dec 2026. Bring Aadhaar copy, old receipt, and electricity bill..."></textarea>
+      <label for="noticeText">Notice / Scheme / Bill Text</label>
+      <textarea id="noticeText" placeholder="Paste notice text here or click 'Load Sample Notice'..."></textarea>
 
-      <div class="row">
-        <button id="analyzeBtn" onclick="analyzeNotice()">Extract & Verify Points</button>
-        <button class="secondary" onclick="loadSample()">Load Sample Notice</button>
-        <button class="secondary" onclick="speakSummary()">🔊 Listen Summary</button>
+      <div class="actions">
+        <button id="analyzeBtn" type="button">Extract &amp; Verify Points</button>
+        <button id="sampleBtn" class="secondary" type="button">Load Sample Notice</button>
+        <button id="speakBtn" class="secondary" type="button">🔊 Listen Summary</button>
+        <button id="resetBtn" class="secondary" type="button">Reset</button>
       </div>
-      <div id="status" class="status"></div>
-    </div>
 
-    <div class="card" id="verifySection" style="display:none;">
-      <h2>Step 2: Verify Extracted Items Against Source</h2>
-      <p class="sub">Check every item against the original snippet and confirm before unlocking your final checklist.</p>
-      <div id="summaryBox" class="quote" style="margin-top:12px;"></div>
-      <div id="itemsList" style="margin-top:12px;"></div>
-      <button id="unlockBtn" onclick="generateFinalChecklist()" disabled>Unlock Verified Action Checklist (Verify all items first)</button>
-    </div>
+      <div id="status" class="status" role="status" aria-live="polite">Ready. Enter an API key and notice text or image.</div>
+    </section>
 
-    <div class="card" id="finalSection" style="display:none;">
-      <h2>Step 3: Verified Action Checklist</h2>
+    <section class="card" id="verifySection" hidden aria-labelledby="verifyHeading">
+      <h2 id="verifyHeading">Step 2: Human-in-the-Loop Verification</h2>
+      <p class="sub">Verify every item against its source quote before unlocking the checklist.</p>
+
+      <div id="summaryBox" class="quote"></div>
+
+      <div class="progress-bar" aria-hidden="true">
+        <div id="verifyProgress" class="progress-fill"></div>
+      </div>
+
+      <div id="itemsList"></div>
+
+      <button id="unlockBtn" type="button" disabled>
+        Verify all items to unlock checklist (0/0)
+      </button>
+    </section>
+
+    <section class="card" id="finalSection" hidden aria-labelledby="finalHeading">
+      <h2 id="finalHeading">Step 3: Verified Action Checklist</h2>
       <div id="finalChecklist"></div>
-      <p class="sub" style="margin-top:10px;">Disclaimer: AI-assisted extraction for guidance. Always confirm official dates/rules with the issuing authority.</p>
-    </div>
-  </div>
+      <p class="sub" style="margin-top: 12px;">
+        Guidance notice: Verify official deadlines, fees, and eligibility with the issuing authority before acting.
+      </p>
+    </section>
+  </main>
 
   <script>
-    let extractedData = null;
-    let fileBase64 = null;
-    let fileMime = null;
+    "use strict";
 
-    document.getElementById("imgInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) { fileBase64 = null; fileMime = null; return; }
-      fileMime = file.type || "image/jpeg";
-      const reader = new FileReader();
-      reader.onload = () => {
-        fileBase64 = reader.result.split(",")[1];
-        document.getElementById("status").textContent = `Image ready: ${file.name}`;
-      };
-      reader.readAsDataURL(file);
+    const CONFIG = Object.freeze({
+      model: "gemini-3.5-flash-lite",
+      timeoutMs: 25000,
+      maxRetries: 1,
+      maxImageBytes: 5 * 1024 * 1024,
+      allowedMimes: new Set(["image/jpeg", "image/png", "image/webp"]),
+      sampleText:
+        "URGENT CIVIC & UTILITY NOTICE: Pending water & sanitation dues of Rs 1,640 must be cleared by 18 Dec 2026 to avoid late penalty of Rs 250. Carry Voter ID or Aadhaar card, latest bill copy, and Ward 12 residence proof to the helpdesk between 10 AM and 2 PM."
     });
 
-    function loadSample() {
-      document.getElementById("noticeText").value =
-        "URGENT CIVIC & UTILITY NOTICE: Pending water & sanitation dues of Rs 1,640 must be cleared by 18 Dec 2026 to avoid late penalty of Rs 250. Carry Voter ID or Aadhaar card, latest bill copy, and Ward 12 residence proof to the helpdesk between 10 AM and 2 PM.";
-      document.getElementById("status").textContent = "Sample notice loaded.";
+    const state = {
+      extracted: null,
+      imageBase64: null,
+      imageMime: null,
+      isBusy: false
+    };
+
+    const dom = {
+      apiKey: document.getElementById("apiKey"),
+      lang: document.getElementById("lang"),
+      imgInput: document.getElementById("imgInput"),
+      noticeText: document.getElementById("noticeText"),
+      analyzeBtn: document.getElementById("analyzeBtn"),
+      sampleBtn: document.getElementById("sampleBtn"),
+      speakBtn: document.getElementById("speakBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      status: document.getElementById("status"),
+      verifySection: document.getElementById("verifySection"),
+      summaryBox: document.getElementById("summaryBox"),
+      verifyProgress: document.getElementById("verifyProgress"),
+      itemsList: document.getElementById("itemsList"),
+      unlockBtn: document.getElementById("unlockBtn"),
+      finalSection: document.getElementById("finalSection"),
+      finalChecklist: document.getElementById("finalChecklist")
+    };
+
+    function setStatus(msg, type = "info") {
+      dom.status.textContent = msg;
+      dom.status.className = "status";
+      if (type === "error") dom.status.classList.add("error");
+      if (type === "ok") dom.status.classList.add("ok");
     }
 
-    async function analyzeNotice() {
-      const apiKey = document.getElementById("apiKey").value.trim();
-      const text = document.getElementById("noticeText").value.trim();
-      const lang = document.getElementById("lang").value;
-      const statusEl = document.getElementById("status");
+    function normalizeModelPayload(raw) {
+      if (!raw || typeof raw !== "object") {
+        throw new Error("Model output was not a valid JSON object.");
+      }
+      const summary = typeof raw.plain_summary === "string" && raw.plain_summary.trim()
+        ? raw.plain_summary.trim()
+        : "Summary unavailable; review individual items carefully.";
+
+      const rawItems = Array.isArray(raw.items) ? raw.items : [];
+      const items = rawItems
+        .filter((it) => it && typeof it === "object")
+        .map((it, idx) => {
+          const confNum = Number(it.confidence);
+          const confidence = Number.isFinite(confNum)
+            ? Math.max(0, Math.min(100, Math.round(confNum)))
+            : 80;
+          return {
+            id: typeof it.id === "string" && it.id.trim() ? it.id.trim() : `item_${idx + 1}`,
+            category: typeof it.category === "string" && it.category.trim() ? it.category.trim() : "Action",
+            action_title: typeof it.action_title === "string" && it.action_title.trim()
+              ? it.action_title.trim()
+              : "Review notice requirement manually",
+            source_quote: typeof it.source_quote === "string" && it.source_quote.trim()
+              ? it.source_quote.trim()
+              : "No direct quote provided; verify against original notice.",
+            confidence,
+            needs_manual_check: Boolean(it.needs_manual_check) || confidence < 80
+          };
+        });
+
+      if (items.length === 0) {
+        throw new Error("No actionable items were extracted from the input.");
+      }
+
+      return { plain_summary: summary, items };
+    }
+
+    function buildPrompt(text, lang) {
+      const outLang = lang === "hi" ? "Simple Hindi (Devanagari)" : "Simple English";
+      return [
+        "You are NyaySetu, a careful verification assistant for public notices, bills, and schemes.",
+        `Write plain_summary and action_title in ${outLang}.`,
+        "Set needs_manual_check: true whenever a date, fee, penalty, eligibility rule, or document is unclear or missing.",
+        "Always quote exact short text from the input or describe the exact visible text in the image for source_quote.",
+        "Provide confidence as an integer from 0 to 100.",
+        "Return strict JSON only with keys: plain_summary (string) and items (array of {id, category, action_title, source_quote, confidence, needs_manual_check}).",
+        `Input text:\n${text || "[Image provided without extra text]"}`
+      ].join("\n");
+    }
+
+    async function fetchWithRetry(url, bodyObj) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= CONFIG.maxRetries; attempt++) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), CONFIG.timeoutMs);
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify(bodyObj)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data?.error?.message || `HTTP ${res.status} from Gemini API`);
+          }
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!candidateText) {
+            throw new Error("Empty response returned by Gemini.");
+          }
+          return JSON.parse(candidateText);
+        } catch (err) {
+          lastErr = err;
+          if (attempt === CONFIG.maxRetries) break;
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+      throw lastErr || new Error("Request failed.");
+    }
+
+    async function handleAnalyze() {
+      if (state.isBusy) return;
+      const apiKey = dom.apiKey.value.trim();
+      const text = dom.noticeText.value.trim();
+      const lang = dom.lang.value;
 
       if (!apiKey) {
-        statusEl.textContent = "Please enter your Gemini API key first.";
+        setStatus("Please enter a valid Gemini API key before extracting.", "error");
+        dom.apiKey.focus();
         return;
       }
-      if (!text && !fileBase64) {
-        statusEl.textContent = "Please upload a notice image or paste notice text.";
+      if (!text && !state.imageBase64) {
+        setStatus("Please paste notice text or upload an image first.", "error");
+        dom.noticeText.focus();
         return;
       }
 
-      document.getElementById("analyzeBtn").disabled = true;
-      statusEl.textContent = "Analyzing with Gemini and mapping source evidence...";
+      state.isBusy = true;
+      dom.analyzeBtn.disabled = true;
+      dom.finalSection.hidden = true;
+      setStatus("Extracting structured points and mapping source quotes...");
 
-      const prompt = `
-You are NyaySetu, an assistant that turns messy notices/documents into source-verified actions.
-Output language for plain_summary and action_title: ${lang === "hi" ? "Simple Hindi (Devanagari)" : "Simple English"}.
-If any date, fee, or rule is ambiguous, missing, or uncertain, set "needs_manual_check": true.
-Always include "source_quote" (exact short snippet from input or image description) and "confidence" (0 to 100).
-
-Return ONLY valid JSON matching this structure:
-{
-  "plain_summary": "short 2-3 sentence summary",
-  "items": [
-    {
-      "id": "item_1",
-      "category": "Deadline | Document | Fee | Action",
-      "action_title": "clear action or requirement",
-      "source_quote": "exact quote or evidence from input",
-      "confidence": 92,
-      "needs_manual_check": false
-    }
-  ]
-}
-Notice text: ${text || "(No text provided; rely on image)"}
-`;
-
-      const parts = [{ text: prompt }];
-      if (fileBase64) {
+      const parts = [{ text: buildPrompt(text, lang) }];
+      if (state.imageBase64 && state.imageMime) {
         parts.push({
           inline_data: {
-            mime_type: fileMime,
-            data: fileBase64
+            mime_type: state.imageMime,
+            data: state.imageBase64
           }
         });
       }
 
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(CONFIG.model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: {
-                responseMimeType: "application/json",
-                temperature: 0.2
-              }
-            })
+        const parsedRaw = await fetchWithRetry(endpoint, {
+          contents: [{ parts }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.15
           }
-        );
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || "Gemini API error");
-        }
-
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        extractedData = JSON.parse(rawText);
-        renderVerification(extractedData);
-        statusEl.textContent = "Extraction complete. Please verify each item below.";
+        });
+        state.extracted = normalizeModelPayload(parsedRaw);
+        renderVerification(state.extracted);
+        setStatus("Extraction ready. Verify every item below to unlock the checklist.", "ok");
       } catch (err) {
-        statusEl.textContent = "Error: " + err.message;
+        const msg = err?.name === "AbortError"
+          ? "Request timed out after 25 seconds. Check network and try again."
+          : (err?.message || "Failed to process notice.");
+        setStatus(`Could not complete extraction: ${msg}`, "error");
       } finally {
-        document.getElementById("analyzeBtn").disabled = false;
+        state.isBusy = false;
+        dom.analyzeBtn.disabled = false;
       }
+    }
+
+    function makeBadge(label, cls) {
+      const el = document.createElement("span");
+      el.className = `badge ${cls}`;
+      el.textContent = label;
+      return el;
     }
 
     function renderVerification(data) {
-      document.getElementById("verifySection").style.display = "block";
-      document.getElementById("finalSection").style.display = "none";
-      document.getElementById("summaryBox").textContent = data.plain_summary || "";
+      dom.verifySection.hidden = false;
+      dom.summaryBox.textContent = data.plain_summary;
+      dom.itemsList.replaceChildren();
 
-      const list = document.getElementById("itemsList");
-      list.innerHTML = "";
+      data.items.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "item-card";
 
-      (data.items || []).forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "item-card";
-        const flagBadge = item.needs_manual_check
-          ? `<span class="badge b-check">Needs Manual Check</span>`
-          : `<span class="badge b-high">Confidence: ${item.confidence ?? 85}%</span>`;
+        const badges = document.createElement("div");
+        badges.className = "badges";
+        badges.appendChild(makeBadge(item.category, "b-cat"));
+        if (item.needs_manual_check) {
+          badges.appendChild(makeBadge(`Manual Check Recommended (${item.confidence}%)`, "b-warn"));
+        } else {
+          badges.appendChild(makeBadge(`Confidence: ${item.confidence}%`, "b-ok"));
+        }
 
-        div.innerHTML = `
-          <div>
-            <span class="badge b-high">${item.category || "Item"}</span>
-            ${flagBadge}
-          </div>
-          <div style="margin-top:8px;">
-            <label>Editable Action / Requirement</label>
-            <input type="text" id="edit_${idx}" value="${escapeHtml(item.action_title || "")}" onchange="checkAllVerified()" />
-          </div>
-          <div class="quote">Source Evidence: "${escapeHtml(item.source_quote || "N/A")}"</div>
-          <label class="verify-box">
-            <input type="checkbox" class="v-check" id="chk_${idx}" onchange="checkAllVerified()" />
-            <span>I verified this item against the source notice</span>
-          </label>
-        `;
-        list.appendChild(div);
+        const editId = `action_edit_${idx}`;
+        const editLabel = document.createElement("label");
+        editLabel.htmlFor = editId;
+        editLabel.textContent = "Action / Requirement (editable)";
+
+        const editInput = document.createElement("input");
+        editInput.type = "text";
+        editInput.id = editId;
+        editInput.value = item.action_title;
+
+        const quote = document.createElement("div");
+        quote.className = "quote";
+        quote.textContent = `Source snippet: "${item.source_quote}"`;
+
+        const chkId = `verify_chk_${idx}`;
+        const chkLabel = document.createElement("label");
+        chkLabel.className = "verify-row";
+        chkLabel.htmlFor = chkId;
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "verify-checkbox";
+        checkbox.id = chkId;
+        checkbox.addEventListener("change", syncVerificationGate);
+
+        const chkText = document.createElement("span");
+        chkText.textContent = "I verified this item against the source notice";
+
+        chkLabel.append(checkbox, chkText);
+        card.append(badges, editLabel, editInput, quote, chkLabel);
+        dom.itemsList.appendChild(card);
       });
 
-      checkAllVerified();
+      syncVerificationGate();
     }
 
-    function checkAllVerified() {
-      const checks = Array.from(document.querySelectorAll(".v-check"));
-      const btn = document.getElementById("unlockBtn");
-      if (!checks.length) {
-        btn.disabled = true;
+    function syncVerificationGate() {
+      const boxes = Array.from(document.querySelectorAll(".verify-checkbox"));
+      const total = boxes.length;
+      const verified = boxes.filter((b) => b.checked).length;
+      const pct = total > 0 ? Math.round((verified / total) * 100) : 0;
+
+      dom.verifyProgress.style.width = `${pct}%`;
+
+      if (total === 0) {
+        dom.unlockBtn.disabled = true;
+        dom.unlockBtn.textContent = "Verify all items to unlock checklist (0/0)";
         return;
       }
-      const allChecked = checks.every(c => c.checked);
-      btn.disabled = !allChecked;
-      btn.textContent = allChecked
-        ? "Generate Verified Action Checklist"
-        : `Unlock Checklist (${checks.filter(c => c.checked).length}/${checks.length} verified)`;
+
+      const allOk = verified === total;
+      dom.unlockBtn.disabled = !allOk;
+      dom.unlockBtn.textContent = allOk
+        ? `Generate Verified Checklist (${verified}/${total} verified)`
+        : `Verify all items to unlock checklist (${verified}/${total})`;
     }
 
-    function generateFinalChecklist() {
-      const items = extractedData?.items || [];
-      const finalDiv = document.getElementById("finalChecklist");
-      const htmlItems = items.map((_, idx) => {
-        const val = document.getElementById(`edit_${idx}`)?.value || "";
-        return `<li>✅ ${escapeHtml(val)}</li>`;
-      }).join("");
+    function handleGenerateChecklist() {
+      const items = state.extracted?.items || [];
+      if (!items.length) return;
 
-      finalDiv.innerHTML = `<div class="checklist-ok"><ul style="margin:0; padding-left:18px;">${htmlItems}</ul></div>`;
-      document.getElementById("finalSection").style.display = "block";
-      document.getElementById("finalSection").scrollIntoView({ behavior: "smooth" });
-    }
+      dom.finalChecklist.replaceChildren();
+      const box = document.createElement("div");
+      box.className = "checklist-box";
 
-    function speakSummary() {
-      const summary = extractedData?.plain_summary || document.getElementById("noticeText").value.trim();
-      if (!summary) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(summary);
-      utter.lang = document.getElementById("lang").value === "hi" ? "hi-IN" : "en-IN";
-      window.speechSynthesis.speak(utter);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-  </script>
-</body>
-</html>
+      const ul = document.createElement("ul");
+      items.forEach((_, idx) => {
+        const input = document.getElementById(`action_edit_${id
