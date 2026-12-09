@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NyaySetu – Verified Notice & Action Bridge</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b33;
+      --card-2: #192444;
+      --text: #eef2ff;
+      --muted: #a5b4fc;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 6px; color: var(--muted); }
+    input[type="password"], input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      background: var(--accent);
+      color: #061326;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .item-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .b-high { background: rgba(34,197,94,0.18); color: #86efac; }
+    .b-check { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .quote {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      border-left: 3px solid var(--accent);
+      padding-left: 8px;
+      margin: 8px 0;
+    }
+    .verify-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    .checklist-ok {
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(34,197,94,0.14);
+      border: 1px solid rgba(34,197,94,0.35);
+      color: #bbf7d0;
+    }
+    .status { font-size: 0.9rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>NyaySetu – Verified Notice & Action Bridge</h1>
+      <p class="sub">Convert messy notices, forms, or photos into source-verified checklists before taking action.</p>
+    </div>
+
+    <div class="card">
+      <label for="apiKey">Gemini API Key (used only in your browser session)</label>
+      <input id="apiKey" type="password" placeholder="Paste your Gemini API key here..." />
+
+      <div class="row">
+        <div style="flex:1; min-width:180px;">
+          <label for="lang">Summary & Voice Language</label>
+          <select id="lang">
+            <option value="hi">Simple Hindi (सरल हिंदी)</option>
+            <option value="en">Simple English</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:180px;">
+          <label for="imgInput">Upload Notice Photo (Optional)</label>
+          <input id="imgInput" type="file" accept="image/*" capture="environment" />
+        </div>
+      </div>
+
+      <label for="noticeText">Paste Notice / Letter / Scheme Text (or add context)</label>
+      <textarea id="noticeText" placeholder="Example: Final Notice: Property tax balance of Rs 4,850 due by 20 Dec 2026. Bring Aadhaar copy, old receipt, and electricity bill..."></textarea>
+
+      <div class="row">
+        <button id="analyzeBtn" onclick="analyzeNotice()">Extract & Verify Points</button>
+        <button class="secondary" onclick="loadSample()">Load Sample Notice</button>
+        <button class="secondary" onclick="speakSummary()">🔊 Listen Summary</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card" id="verifySection" style="display:none;">
+      <h2>Step 2: Verify Extracted Items Against Source</h2>
+      <p class="sub">Check every item against the original snippet and confirm before unlocking your final checklist.</p>
+      <div id="summaryBox" class="quote" style="margin-top:12px;"></div>
+      <div id="itemsList" style="margin-top:12px;"></div>
+      <button id="unlockBtn" onclick="generateFinalChecklist()" disabled>Unlock Verified Action Checklist (Verify all items first)</button>
+    </div>
+
+    <div class="card" id="finalSection" style="display:none;">
+      <h2>Step 3: Verified Action Checklist</h2>
+      <div id="finalChecklist"></div>
+      <p class="sub" style="margin-top:10px;">Disclaimer: AI-assisted extraction for guidance. Always confirm official dates/rules with the issuing authority.</p>
+    </div>
+  </div>
+
+  <script>
+    let extractedData = null;
+    let fileBase64 = null;
+    let fileMime = null;
+
+    document.getElementById("imgInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) { fileBase64 = null; fileMime = null; return; }
+      fileMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = () => {
+        fileBase64 = reader.result.split(",")[1];
+        document.getElementById("status").textContent = `Image ready: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function loadSample() {
+      document.getElementById("noticeText").value =
+        "URGENT CIVIC & UTILITY NOTICE: Pending water & sanitation dues of Rs 1,640 must be cleared by 18 Dec 2026 to avoid late penalty of Rs 250. Carry Voter ID or Aadhaar card, latest bill copy, and Ward 12 residence proof to the helpdesk between 10 AM and 2 PM.";
+      document.getElementById("status").textContent = "Sample notice loaded.";
+    }
+
+    async function analyzeNotice() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const text = document.getElementById("noticeText").value.trim();
+      const lang = document.getElementById("lang").value;
+      const statusEl = document.getElementById("status");
+
+      if (!apiKey) {
+        statusEl.textContent = "Please enter your Gemini API key first.";
+        return;
+      }
+      if (!text && !fileBase64) {
+        statusEl.textContent = "Please upload a notice image or paste notice text.";
+        return;
+      }
+
+      document.getElementById("analyzeBtn").disabled = true;
+      statusEl.textContent = "Analyzing with Gemini and mapping source evidence...";
+
+      const prompt = `
+You are NyaySetu, an assistant that turns messy notices/documents into source-verified actions.
+Output language for plain_summary and action_title: ${lang === "hi" ? "Simple Hindi (Devanagari)" : "Simple English"}.
+If any date, fee, or rule is ambiguous, missing, or uncertain, set "needs_manual_check": true.
+Always include "source_quote" (exact short snippet from input or image description) and "confidence" (0 to 100).
+
+Return ONLY valid JSON matching this structure:
+{
+  "plain_summary": "short 2-3 sentence summary",
+  "items": [
+    {
+      "id": "item_1",
+      "category": "Deadline | Document | Fee | Action",
+      "action_title": "clear action or requirement",
+      "source_quote": "exact quote or evidence from input",
+      "confidence": 92,
+      "needs_manual_check": false
+    }
+  ]
+}
+Notice text: ${text || "(No text provided; rely on image)"}
+`;
+
+      const parts = [{ text: prompt }];
+      if (fileBase64) {
+        parts.push({
+          inline_data: {
+            mime_type: fileMime,
+            data: fileBase64
+          }
+        });
+      }
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.2
+              }
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || "Gemini API error");
+        }
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        extractedData = JSON.parse(rawText);
+        renderVerification(extractedData);
+        statusEl.textContent = "Extraction complete. Please verify each item below.";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        document.getElementById("analyzeBtn").disabled = false;
+      }
+    }
+
+    function renderVerification(data) {
+      document.getElementById("verifySection").style.display = "block";
+      document.getElementById("finalSection").style.display = "none";
+      document.getElementById("summaryBox").textContent = data.plain_summary || "";
+
+      const list = document.getElementById("itemsList");
+      list.innerHTML = "";
+
+      (data.items || []).forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "item-card";
+        const flagBadge = item.needs_manual_check
+          ? `<span class="badge b-check">Needs Manual Check</span>`
+          : `<span class="badge b-high">Confidence: ${item.confidence ?? 85}%</span>`;
+
+        div.innerHTML = `
+          <div>
+            <span class="badge b-high">${item.category || "Item"}</span>
+            ${flagBadge}
+          </div>
+          <div style="margin-top:8px;">
+            <label>Editable Action / Requirement</label>
+            <input type="text" id="edit_${idx}" value="${escapeHtml(item.action_title || "")}" onchange="checkAllVerified()" />
+          </div>
+          <div class="quote">Source Evidence: "${escapeHtml(item.source_quote || "N/A")}"</div>
+          <label class="verify-box">
+            <input type="checkbox" class="v-check" id="chk_${idx}" onchange="checkAllVerified()" />
+            <span>I verified this item against the source notice</span>
+          </label>
+        `;
+        list.appendChild(div);
+      });
+
+      checkAllVerified();
+    }
+
+    function checkAllVerified() {
+      const checks = Array.from(document.querySelectorAll(".v-check"));
+      const btn = document.getElementById("unlockBtn");
+      if (!checks.length) {
+        btn.disabled = true;
+        return;
+      }
+      const allChecked = checks.every(c => c.checked);
+      btn.disabled = !allChecked;
+      btn.textContent = allChecked
+        ? "Generate Verified Action Checklist"
+        : `Unlock Checklist (${checks.filter(c => c.checked).length}/${checks.length} verified)`;
+    }
+
+    function generateFinalChecklist() {
+      const items = extractedData?.items || [];
+      const finalDiv = document.getElementById("finalChecklist");
+      const htmlItems = items.map((_, idx) => {
+        const val = document.getElementById(`edit_${idx}`)?.value || "";
+        return `<li>✅ ${escapeHtml(val)}</li>`;
+      }).join("");
+
+      finalDiv.innerHTML = `<div class="checklist-ok"><ul style="margin:0; padding-left:18px;">${htmlItems}</ul></div>`;
+      document.getElementById("finalSection").style.display = "block";
+      document.getElementById("finalSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function speakSummary() {
+      const summary = extractedData?.plain_summary || document.getElementById("noticeText").value.trim();
+      if (!summary) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(summary);
+      utter.lang = document.getElementById("lang").value === "hi" ? "hi-IN" : "en-IN";
+      window.speechSynthesis.speak(utter);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
