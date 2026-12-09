@@ -36,7 +36,7 @@
     }
 
     .wrap {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
     }
 
@@ -273,7 +273,7 @@
 
     <section class="card" aria-labelledby="inputHeading">
       <h2 id="inputHeading">Step 1: Provide Notice Input</h2>
-      <p class="sub">Paste notice text or upload a clear photo. Every extracted item requires manual verification.</p>
+      <p class="sub">Paste notice text or upload a clear photo. Press Ctrl/Cmd + Enter to extract.</p>
 
       <div style="margin-top: 12px;">
         <label for="apiKey">Gemini API Key</label>
@@ -329,6 +329,10 @@
     <section class="card" id="finalSection" hidden aria-labelledby="finalHeading">
       <h2 id="finalHeading">Step 3: Verified Action Checklist</h2>
       <div id="finalChecklist"></div>
+      <div class="actions" style="margin-top: 12px;">
+        <button id="copyBtn" class="secondary" type="button">Copy Checklist</button>
+        <button id="downloadBtn" class="secondary" type="button">Download .txt</button>
+      </div>
       <p class="sub" style="margin-top: 12px;">
         Guidance notice: Verify official deadlines, fees, and eligibility with the issuing authority before acting.
       </p>
@@ -352,6 +356,7 @@
       extracted: null,
       imageBase64: null,
       imageMime: null,
+      lastChecklistText: "",
       isBusy: false
     };
 
@@ -371,7 +376,9 @@
       itemsList: document.getElementById("itemsList"),
       unlockBtn: document.getElementById("unlockBtn"),
       finalSection: document.getElementById("finalSection"),
-      finalChecklist: document.getElementById("finalChecklist")
+      finalChecklist: document.getElementById("finalChecklist"),
+      copyBtn: document.getElementById("copyBtn"),
+      downloadBtn: document.getElementById("downloadBtn")
     };
 
     function setStatus(msg, type = "info") {
@@ -600,14 +607,4 @@
         : `Verify all items to unlock checklist (${verified}/${total})`;
     }
 
-    function handleGenerateChecklist() {
-      const items = state.extracted?.items || [];
-      if (!items.length) return;
-
-      dom.finalChecklist.replaceChildren();
-      const box = document.createElement("div");
-      box.className = "checklist-box";
-
-      const ul = document.createElement("ul");
-      items.forEach((_, idx) => {
-        const input = document.getElementById(`action_edit_${id
+    function handleGenerateChecklist() 
