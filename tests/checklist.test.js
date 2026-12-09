@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const {
   canUnlockChecklist,
   normalizeExtractedItems,
+  countManualCheckItems,
   validateExtractedPayload,
   formatChecklistText
 } = require("../src/verifier.js");
@@ -24,6 +25,7 @@ const samplePayload = {
 
 assert.equal(validateExtractedPayload(samplePayload), true);
 assert.equal(validateExtractedPayload({ items: [] }), false);
+assert.equal(validateExtractedPayload(null), false);
 
 const normalized = normalizeExtractedItems([
   {
@@ -32,12 +34,20 @@ const normalized = normalizeExtractedItems([
     source_quote: "Ward 12 residence proof",
     confidence: 65,
     needs_manual_check: false
+  },
+  {
+    category: "Deadline",
+    action_title: "Submit before 18 Dec 2026",
+    source_quote: "by 18 Dec 2026",
+    confidence: 92,
+    needs_manual_check: false
   }
 ]);
-assert.equal(normalized.length, 1);
+assert.equal(normalized.length, 2);
 assert.equal(normalized[0].needs_manual_check, true);
-assert.equal(normalized[0].confidence, 65);
+assert.equal(countManualCheckItems(normalized), 1);
 
+assert.equal(canUnlockChecklist([]), false);
 assert.equal(
   canUnlockChecklist([
     { id: "1", verified: true },
@@ -45,7 +55,6 @@ assert.equal(
   ]),
   false
 );
-
 assert.equal(
   canUnlockChecklist([
     { id: "1", verified: true },
