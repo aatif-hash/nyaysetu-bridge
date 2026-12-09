@@ -1,9 +1,0 @@
-{
-  "name": "nyaysetu-bridge",
-  "version": "1.0.0",
-  "description": "Source-verified notice-to-action checklist web app powered by Gemini",
-  "scripts": {
-    "test": "node tests/checklist.test.js"
-  },
-  "license": "MIT"
-}
