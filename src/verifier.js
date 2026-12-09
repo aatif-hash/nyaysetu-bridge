@@ -34,6 +34,11 @@ function normalizeExtractedItems(rawItems) {
     });
 }
 
+function countManualCheckItems(items) {
+  if (!Array.isArray(items)) return 0;
+  return items.filter((item) => Boolean(item && item.needs_manual_check)).length;
+}
+
 function validateExtractedPayload(payload) {
   if (!payload || typeof payload !== "object") {
     return false;
@@ -74,6 +79,7 @@ function formatChecklistText(summary, items) {
 module.exports = {
   canUnlockChecklist,
   normalizeExtractedItems,
+  countManualCheckItems,
   validateExtractedPayload,
   formatChecklistText
 };
