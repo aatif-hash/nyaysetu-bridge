@@ -1,50 +1,61 @@
+"use strict";
+
 const assert = require("node:assert/strict");
+const {
+  canUnlockChecklist,
+  normalizeExtractedItems,
+  validateExtractedPayload,
+  formatChecklistText
+} = require("../src/verifier.js");
 
-function canUnlockChecklist(items) {
-  if (!Array.isArray(items) || items.length === 0) return false;
-  return items.every((item) => Boolean(item && item.verified === true));
-}
+const samplePayload = {
+  plain_summary: "Pending water dues of Rs 1,640 are due by 18 Dec 2026.",
+  items: [
+    {
+      id: "item_1",
+      category: "Fee",
+      action_title: "Pay Rs 1,640 water and sanitation dues before 18 Dec 2026",
+      source_quote: "Pending water & sanitation dues of Rs 1,640 must be cleared by 18 Dec 2026",
+      confidence: 95,
+      needs_manual_check: false
+    }
+  ]
+};
 
-function validateExtractedPayload(payload) {
-  if (!payload || typeof payload !== "object") return false;
-  if (typeof payload.summary !== "string" || !payload.summary.trim()) return false;
-  if (!Array.isArray(payload.items)) return false;
-  return payload.items.every(
-    (it) =>
-      typeof it.category === "string" &&
-      typeof it.text === "string" &&
-      typeof it.source_quote === "string"
-  );
-}
+assert.equal(validateExtractedPayload(samplePayload), true);
+assert.equal(validateExtractedPayload({ items: [] }), false);
 
-assert.equal(
-  validateExtractedPayload({
-    summary: "Pending water dues due by 18 Dec 2026.",
-    items: [
-      {
-        category: "Fee",
-        text: "Pay Rs 1,640 water dues",
-        source_quote: "Pending water & sanitation dues of Rs 1,640"
-      }
-    ]
-  }),
-  true
-);
+const normalized = normalizeExtractedItems([
+  {
+    category: "Document",
+    action_title: "Carry address proof",
+    source_quote: "Ward 12 residence proof",
+    confidence: 65,
+    needs_manual_check: false
+  }
+]);
+assert.equal(normalized.length, 1);
+assert.equal(normalized[0].needs_manual_check, true);
+assert.equal(normalized[0].confidence, 65);
 
 assert.equal(
   canUnlockChecklist([
-    { id: 1, verified: true },
-    { id: 2, verified: false }
+    { id: "1", verified: true },
+    { id: "2", verified: false }
   ]),
   false
 );
 
 assert.equal(
   canUnlockChecklist([
-    { id: 1, verified: true },
-    { id: 2, verified: true }
+    { id: "1", verified: true },
+    { id: "2", verified: true }
   ]),
   true
 );
 
-console.log("All NyaySetu verification tests passed.");
+const exported = formatChecklistText("Test summary", ["Carry ID", "Pay fee"]);
+assert.match(exported, /1\. \[VERIFIED\] Carry ID/);
+assert.match(exported, /2\. \[VERIFIED\] Pay fee/);
+
+console.log("All NyaySetu modular verifier and checklist tests passed.");
